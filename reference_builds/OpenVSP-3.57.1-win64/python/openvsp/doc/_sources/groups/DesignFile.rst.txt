@@ -1,0 +1,53 @@
+Design File Functions
+=====================
+
+This group of functions is available for managing Design Variables through the API.
+
+.. currentmodule:: openvsp
+
+.. autosummary::
+
+    ReadApplyDESFile
+    WriteDESFile
+    ReadApplyXDDMFile
+    WriteXDDMFile
+    GetNumDesignVars
+    AddDesignVar
+    AddDesignVarLimits
+    DeleteAllDesignVars
+    GetDesignVar
+    GetDesignVarType
+    GetDesignVarTypeByID
+    DeleteDesignVar
+    GetDesignVarVec
+
+
+Details
+-------
+
+.. autofunction:: ReadApplyDESFile
+
+.. autofunction:: WriteDESFile
+
+.. autofunction:: ReadApplyXDDMFile
+
+.. autofunction:: WriteXDDMFile
+
+.. autofunction:: GetNumDesignVars
+
+.. autofunction:: AddDesignVar
+
+.. autofunction:: AddDesignVarLimits
+
+.. autofunction:: DeleteAllDesignVars
+
+.. autofunction:: GetDesignVar
+
+.. autofunction:: GetDesignVarType
+
+.. autofunction:: GetDesignVarTypeByID
+
+.. autofunction:: DeleteDesignVar
+
+.. autofunction:: GetDesignVarVec
+

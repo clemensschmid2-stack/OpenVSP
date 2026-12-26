@@ -1,0 +1,101 @@
+CFD Mesh Functions
+==================
+
+This group of functions is used to setup and run the CFD Mesh tool through the API.
+
+.. currentmodule:: openvsp
+
+.. autosummary::
+
+    GetComputationFileName
+    SetComputationFileName
+    ComputeCFDMesh
+    SetCFDMeshModeID
+    GetCFDMeshModeID
+    SetIntersectModeID
+    GetIntersectModeID
+    GetCFDMeshVal
+    SetCFDMeshVal
+    GetCFDWakeFlag
+    SetCFDWakeFlag
+    SetCFDFarFieldGeomID
+    GetCFDFarFieldGeomID
+    GetNumCFDSources
+    GetCFDSourceName
+    GetCFDSourceNameByID
+    SetCFDSourceName
+    SetCFDSourceNameByID
+    GetCFDSourceType
+    GetCFDSourceTypeByID
+    DeleteCFDSource
+    DeleteCFDSourceByID
+    DeleteAllCFDSources
+    GetCFDSourceID
+    GetCFDSourceIDVec
+    AdjustAllCFDSourceLen
+    AdjustAllCFDSourceRad
+    AddDefaultSources
+    AddCFDSource
+
+
+Details
+-------
+
+.. autofunction:: GetComputationFileName
+
+.. autofunction:: SetComputationFileName
+
+.. autofunction:: ComputeCFDMesh
+
+.. autofunction:: SetCFDMeshModeID
+
+.. autofunction:: GetCFDMeshModeID
+
+.. autofunction:: SetIntersectModeID
+
+.. autofunction:: GetIntersectModeID
+
+.. autofunction:: GetCFDMeshVal
+
+.. autofunction:: SetCFDMeshVal
+
+.. autofunction:: GetCFDWakeFlag
+
+.. autofunction:: SetCFDWakeFlag
+
+.. autofunction:: SetCFDFarFieldGeomID
+
+.. autofunction:: GetCFDFarFieldGeomID
+
+.. autofunction:: GetNumCFDSources
+
+.. autofunction:: GetCFDSourceName
+
+.. autofunction:: GetCFDSourceNameByID
+
+.. autofunction:: SetCFDSourceName
+
+.. autofunction:: SetCFDSourceNameByID
+
+.. autofunction:: GetCFDSourceType
+
+.. autofunction:: GetCFDSourceTypeByID
+
+.. autofunction:: DeleteCFDSource
+
+.. autofunction:: DeleteCFDSourceByID
+
+.. autofunction:: DeleteAllCFDSources
+
+.. autofunction:: GetCFDSourceID
+
+.. autofunction:: GetCFDSourceIDVec
+
+.. autofunction:: AdjustAllCFDSourceLen
+
+.. autofunction:: AdjustAllCFDSourceRad
+
+.. autofunction:: AddDefaultSources
+
+.. autofunction:: AddCFDSource
+

@@ -4,9 +4,38 @@ import json
 from pathlib import Path
 import subprocess
 
-from run_parity_tests import DEFAULT_OFFICIAL, run_case
+from run_parity_tests import DEFAULT_OFFICIAL
+from official_results import load
 from run_state_sweep_regression import copy_inputs, read_rows, replace_setup_values, run_sweep
 from run_state_continuation_regression import CONTINUATION_OPTIONS
+
+
+def check_control_sum(solver, source, output):
+    """Two overlapping groups must be equivalent to one with the same net angle."""
+    def lift(angles):
+        case = output / ('groups_' + '_'.join(map(str, angles)))
+        copy_inputs(source, case)
+        setup = case / 'parity_wing.vspaero'
+        lines = setup.read_text().splitlines()
+        start = next(i for i, line in enumerate(lines) if line.startswith('NumberOfControlGroups'))
+        group = lines[start + 1:start + 5]
+        replacement = [f'NumberOfControlGroups = {len(angles)}']
+        for index, angle in enumerate(angles):
+            replacement.extend([f'Group{index}', group[1], group[2], str(angle)])
+        lines[start:start + 5] = replacement
+        setup.write_text('\n'.join(lines) + '\n')
+        replace_setup_values(setup, dict(AoA='4', WakeIters='3'))
+        with (case / 'solve.log').open('w') as log:
+            subprocess.run([solver, '-omp', '1', 'parity_wing'], cwd=case,
+                           stdout=log, stderr=subprocess.STDOUT, check=True, timeout=600)
+        history = (case / 'parity_wing.history').read_text().splitlines()
+        column = next(row.split().index('CLtot') for row in history if 'CLtot' in row)
+        return float(next(row for row in reversed(history) if row.strip()).split()[column])
+
+    neutral, single, mixed = lift([0]), lift([5]), lift([2, 3])
+    assert abs(single - neutral) > 1e-6
+    assert abs(single - mixed) <= 1e-8 + 1e-6 * abs(single)
+    return dict(neutral=neutral, single=single, mixed=mixed)
 
 
 def main():
@@ -18,10 +47,20 @@ def main():
     args = parser.parse_args()
     assert not args.output.exists(), 'Use a fresh isolated output directory'
     args.output.mkdir(parents=True)
+    if args.official.resolve() != DEFAULT_OFFICIAL.resolve():
+        parser.error('Only the pinned official distribution is supported')
+    fixtures = load()['fixtures']
     results = []
     for geometry in ('thin', 'thick'):
         source = args.output/f'source_{geometry}'
-        run_case(args.official.resolve(), geometry, 'base', source, 600)
+        source.mkdir()
+        for name, contents in fixtures[geometry].items():
+            if Path(name).name != name:
+                raise ValueError('Unsafe fixture filename')
+            (source/name).write_bytes(contents.encode('ascii'))
+        results.append(dict(geometry=geometry, status='PASS',
+                            control_sum=check_control_sum(args.solver.resolve(), source,
+                                                          args.output / geometry)))
         def execute(name, options, solver=None):
             directory = args.output/geometry/name
             copy_inputs(source, directory)

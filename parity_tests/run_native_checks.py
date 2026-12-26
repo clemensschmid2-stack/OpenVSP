@@ -142,13 +142,14 @@ def main():
         if sys.platform == 'win32':
             verify_openvsp()
             report['official_manifest_sha256'] = digest(
-                ROOT / 'reference_builds/openvsp-3.52.2-manifest.json')
+                ROOT / 'reference_builds/openvsp-3.57.1-manifest.json')
         env = dict(os.environ, PYTHONDONTWRITEBYTECODE='1', OMP_NUM_THREADS='1',
                    MPLBACKEND='Agg', PYTHONPATH=str(ROOT / 'parity_tests'))
         run(report, 'harness-tests', [sys.executable, '-m', 'pytest', '-q',
             OPENVSP / 'parity_tests/test_lookup_review_harness.py',
             OPENVSP / 'parity_tests/test_native_checks.py',
             OPENVSP / 'parity_tests/test_reference_manifest.py',
+            OPENVSP / 'parity_tests/test_official_results.py',
             f'--junitxml={REPORTS / "harness-tests.xml"}'], env=env)
         report['checks']['harness-tests']['results'] = check_junit(REPORTS / 'harness-tests.xml')
         run(report, 'configure', ['cmake', '-S', ROOT / 'parity_tests/native', '-B', BUILD,
@@ -169,13 +170,13 @@ def main():
             run(report, 'lookup-review', [sys.executable,
                 OPENVSP / 'parity_tests/run_lookup_review_regression.py',
                 '--solver', solver,
-                '--official', OPENVSP / 'reference_builds/OpenVSP-3.52.2-win64',
+                '--official', OPENVSP / 'reference_builds/OpenVSP-3.57.1-win64',
                 '--output', numerical], env=env, timeout=1800)
             report['checks']['lookup-review']['results'] = require_regression_pass(numerical / 'report.json')
             split = REPORTS / 'split-state-controls'
             run(report, 'split-state-controls', [sys.executable,
                 OPENVSP / 'parity_tests/run_split_state_controls.py', '--solver', solver,
-                '--official', OPENVSP / 'reference_builds/OpenVSP-3.52.2-win64',
+                '--official', OPENVSP / 'reference_builds/OpenVSP-3.57.1-win64',
                 '--output', split], env=env, timeout=1800)
             split_result = json.loads((split / 'report.json').read_text(encoding='utf-8'))
             if split_result.get('status') != 'PASS':

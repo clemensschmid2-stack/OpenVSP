@@ -3052,6 +3052,10 @@ void ApplyControlDeflections()
  
     Found = 0;
  
+    // Start from zero so a surface in several groups gets the sum of their deflections
+
+    for ( k = 1 ; k <= VSPAERO().VSPGeom().NumberOfControlSurfaces() ; k++ ) VSPAERO().VSPGeom().ControlSurface(k).DeflectionAngle() = 0.;
+
     for ( i = 1; i <= NumberOfControlGroups_; i++ ) {
 
        for ( j = 1 ; j <= ControlSurfaceGroup_[i].NumberOfControlSurfaces(); j++ ) {
@@ -3064,7 +3068,7 @@ void ApplyControlDeflections()
 
                  Found = 1;
             
-                 VSPAERO().VSPGeom().ControlSurface(k).DeflectionAngle() = ControlSurfaceGroup_[i].ControlSurface_DeflectionDirection(j) * ControlSurfaceGroup_[i].ControlSurface_DeflectionAngle() * TORAD;
+                 VSPAERO().VSPGeom().ControlSurface(k).DeflectionAngle() += ControlSurfaceGroup_[i].ControlSurface_DeflectionDirection(j) * ControlSurfaceGroup_[i].ControlSurface_DeflectionAngle() * TORAD;
 
              }
  
@@ -3146,7 +3150,7 @@ static uint64_t StateSweepConfigurationHash(void)
 {
     uint64_t Hash = UINT64_C(1469598103934665603);
     // Do not append corrected physics/metadata to checkpoints from older builds.
-    const char *PhysicsVersion = "lookup-integrity-v2-upstream-rotation";
+    const char *PhysicsVersion = "lookup-integrity-v3-control-sum-strip-chord";
     Hash = StateSweepHashBytes(Hash,PhysicsVersion,strlen(PhysicsVersion));
 #define HASH_VALUE(VALUE) Hash = StateSweepHashBytes(Hash,&(VALUE),sizeof(VALUE))
     HASH_VALUE(Sref_); HASH_VALUE(Cref_); HASH_VALUE(Bref_);
@@ -4985,7 +4989,7 @@ void FiniteDifference_StabilityAndControlSolve(void)
                
                          Found = 1;
                       
-                         VSPAERO().VSPGeom().ControlSurface(p).DeflectionAngle() = ControlSurfaceGroup_[i].ControlSurface_DeflectionDirection(j) * (ControlSurfaceGroup_[i].ControlSurface_DeflectionAngle() + Delta_Control_) * TORAD;
+                         VSPAERO().VSPGeom().ControlSurface(p).DeflectionAngle() += ControlSurfaceGroup_[i].ControlSurface_DeflectionDirection(j) * Delta_Control_ * TORAD;
 
                       }
                       

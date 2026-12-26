@@ -1,0 +1,41 @@
+XSecSurf Functions
+==================
+
+This group of API functions provides capabilities related to the XSecSurf class in OpenVSP.
+
+.. currentmodule:: openvsp
+
+.. autosummary::
+
+    GetNumXSecSurfs
+    GetXSecSurf
+    GetXSecSurfIDVec
+    GetNumXSec
+    GetXSec
+    GetXSecIDVec
+    ChangeXSecShape
+    SetXSecSurfGlobalXForm
+    GetXSecSurfGlobalXForm
+
+
+Details
+-------
+
+.. autofunction:: GetNumXSecSurfs
+
+.. autofunction:: GetXSecSurf
+
+.. autofunction:: GetXSecSurfIDVec
+
+.. autofunction:: GetNumXSec
+
+.. autofunction:: GetXSec
+
+.. autofunction:: GetXSecIDVec
+
+.. autofunction:: ChangeXSecShape
+
+.. autofunction:: SetXSecSurfGlobalXForm
+
+.. autofunction:: GetXSecSurfGlobalXForm
+

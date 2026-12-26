@@ -157,6 +157,7 @@ VSPAEROMgrSingleton::VSPAEROMgrSingleton() : ParmContainer()
 
     m_SolverProcessKill = false;
     m_SlicerProcessKill = false;
+    m_SolverThreadActive = false;
 
     // Plot limits
     m_ConvergenceXMinIsManual.Init( "m_ConvergenceXMinIsManual", groupname, this, 0, 0, 1 );
@@ -905,6 +906,7 @@ void VSPAEROMgrSingleton::UpdateControlSurfaceGroups()
                         m_ControlSurfaceGroupVec[i]->m_ControlSurfVec[k].iReflect == m_CompleteControlSurfaceVec[j].iReflect )
                 {
                     m_ControlSurfaceGroupVec[i]->m_ControlSurfVec[k].fullName = m_CompleteControlSurfaceVec[j].fullName;
+                    m_ControlSurfaceGroupVec[i]->m_ControlSurfVec[k].isMeshed = m_CompleteControlSurfaceVec[j].isMeshed;
                     m_CompleteControlSurfaceVec[j].isGrouped = true;
                     m_ControlSurfaceGroupVec[i]->m_ControlSurfVec[k].isGrouped = true;
                 }
@@ -948,6 +950,57 @@ void VSPAEROMgrSingleton::CleanCompleteControlSurfVec()
     }
 }
 
+// A half model meshes only the triangles at Y >= 0 (Vehicle::WriteVSPGeomFile), so a copy of a
+// control surface is in the mesh when its outline lies on that side.  The outline's mean Y is
+// used, so a rudder on a fin at Y = 0 is kept and the -Y copy of a flap that reaches the root
+// is not.
+static bool ControlSurfOnHalfModelSide( Geom* g, SubSurface* ssurf, size_t iReflect )
+{
+    vector < int > mains;
+    int imain = ssurf->m_MainSurfIndx();
+    if ( imain == -1 )
+    {
+        for ( int i = 0; i < g->GetNumMainSurfs(); i++ )
+        {
+            mains.push_back( i );
+        }
+    }
+    else
+    {
+        mains.push_back( imain );
+    }
+
+    double ysum = 0.0;
+    int npts = 0;
+    vector< SSLineSeg > & segs = ssurf->GetLVec();
+    for ( size_t i = 0; i < mains.size(); i++ )
+    {
+        vector < int > symms;
+        g->GetSymmIndexs( mains[i], symms );
+        if ( iReflect >= symms.size() || !g->GetSurfPtr( symms[ iReflect ] ) )
+        {
+            continue;
+        }
+
+        for ( size_t j = 0; j < segs.size(); j++ )
+        {
+            vector < vec3d > pts;
+            segs[j].GetDOPts( g->GetSurfPtr( symms[ iReflect ] ), g, pts, 3 );
+            for ( size_t k = 0; k < pts.size(); k++ )
+            {
+                ysum += pts[k].y();
+                npts++;
+            }
+        }
+    }
+
+    if ( npts == 0 )
+    {
+        return true;
+    }
+    return ysum / npts >= -1e-5;
+}
+
 void VSPAEROMgrSingleton::UpdateCompleteControlSurfVec()
 {
     m_CompleteControlSurfaceVec.clear();
@@ -955,6 +1008,24 @@ void VSPAEROMgrSingleton::UpdateCompleteControlSurfVec()
     Vehicle* veh = VehicleMgr.GetVehicle();
     if ( veh )
     {
+        int set = m_GeomSet();
+        int degenset = m_ThinGeomSet();
+
+        if ( m_UseMode() )
+        {
+            Mode *m = ModeMgr.GetMode( m_ModeID );
+            if ( m )
+            {
+                set = m->m_NormalSet();
+                degenset = m->m_DegenSet();
+            }
+        }
+
+        // Preserve saved group membership when the active analysis set changes.
+        vector< string > run_geoms = veh->GetGeomSet( set );
+        vector< string > thin_geoms = veh->GetGeomSet( degenset );
+        run_geoms.insert( run_geoms.end(), thin_geoms.begin(), thin_geoms.end() );
+
         vector< string > geom_vec = veh->GetGeomVec();
         for ( size_t i = 0; i < geom_vec.size(); ++i )
         {
@@ -979,6 +1050,8 @@ void VSPAEROMgrSingleton::UpdateCompleteControlSurfVec()
                                 newSurf.fullName = string( str );
                                 newSurf.parentGeomId = ssurf->GetParentContainer();
                                 newSurf.iReflect = iReflect;
+                                newSurf.isMeshed = std::find( run_geoms.begin(), run_geoms.end(), geom_vec[i] ) != run_geoms.end()
+                                    && ( !m_Symmetry() || ControlSurfOnHalfModelSide( g, ssurf, iReflect ) );
 
                                 m_CompleteControlSurfaceVec.push_back( newSurf );
                             }
@@ -1152,6 +1225,7 @@ string VSPAEROMgrSingleton::ComputeGeometry()
     //Update information derived from the degenerate geometry
     UpdateRotorDisks();
     UpdateCompleteControlSurfVec();
+    UpdateControlSurfaceGroups();
 
     UpdateFilenames();
 
@@ -1172,11 +1246,15 @@ string VSPAEROMgrSingleton::ComputeGeometry()
     vector < string > sub_vec;
     for ( size_t iCSG = 0; iCSG < m_ControlSurfaceGroupVec.size(); iCSG++ )
     {
-        if ( m_ControlSurfaceGroupVec[iCSG]->m_IsUsed() && !m_ControlSurfaceGroupVec[iCSG]->m_ControlSurfVec.empty() )
+        if ( m_ControlSurfaceGroupVec[iCSG]->m_IsUsed() && m_ControlSurfaceGroupVec[iCSG]->NumMeshed() > 0 )
         {
             for ( size_t i = 0; i < m_ControlSurfaceGroupVec[iCSG]->m_ControlSurfVec.size(); i++ )
             {
-                sub_vec.push_back( m_ControlSurfaceGroupVec[iCSG]->m_ControlSurfVec[i].SSID );
+                const auto &cs = m_ControlSurfaceGroupVec[iCSG]->m_ControlSurfVec[i];
+                if ( cs.isMeshed )
+                {
+                    sub_vec.push_back( cs.SSID );
+                }
             }
         }
     }
@@ -1390,7 +1468,7 @@ string VSPAEROMgrSingleton::CreateSetupFile()
     unsigned int numUsedCSGs = 0;
     for ( size_t iCSG = 0; iCSG < m_ControlSurfaceGroupVec.size(); iCSG++ )
     {
-        if ( m_ControlSurfaceGroupVec[iCSG]->m_IsUsed() && !m_ControlSurfaceGroupVec[iCSG]->m_ControlSurfVec.empty() )
+        if ( m_ControlSurfaceGroupVec[iCSG]->m_IsUsed() && m_ControlSurfaceGroupVec[iCSG]->NumMeshed() > 0 )
         {
             // Don't "use" if no control surfaces are assigned to the group
             numUsedCSGs++;
@@ -1400,7 +1478,7 @@ string VSPAEROMgrSingleton::CreateSetupFile()
     fprintf( case_file, "NumberOfControlGroups = %u \n", numUsedCSGs );
     for ( size_t iCSG = 0; iCSG < m_ControlSurfaceGroupVec.size(); iCSG++ )
     {
-        if ( m_ControlSurfaceGroupVec[iCSG]->m_IsUsed() && !m_ControlSurfaceGroupVec[iCSG]->m_ControlSurfVec.empty() )
+        if ( m_ControlSurfaceGroupVec[iCSG]->m_IsUsed() && m_ControlSurfaceGroupVec[iCSG]->NumMeshed() > 0 )
         {
             m_ControlSurfaceGroupVec[iCSG]->Write_STP_Data( case_file );
         }
@@ -1813,8 +1891,13 @@ Optional input of logFile allows outputting to a log file or the console
 */
 string VSPAEROMgrSingleton::ComputeSolver( FILE * logFile )
 {
-    Update(); // Force update to ensure correct number of unstead groups, actuator disks, etc when run though the API.
-    UpdateFilenames(); // Do we really need this? is also called by Update() moments before
+    // Force update to ensure correct number of unsteady groups, actuator disks, etc when run through the API.
+    // When running in the GUI's solver thread, the state was updated on the GUI thread just before launch and
+    // the GUI concurrently reads it -- it must not be mutated here.
+    if ( !m_SolverThreadActive )
+    {
+        Update();
+    }
 
     std::vector <string> res_id_vector;
 
@@ -3866,7 +3949,11 @@ string VSPAEROMgrSingleton::ComputeCpSlices( FILE * logFile )
 {
     string resID = string();
 
-    UpdateFilenames();
+    // Do not mutate manager state from the solver thread -- filenames were set on the GUI thread at launch.
+    if ( !m_SolverThreadActive )
+    {
+        UpdateFilenames();
+    }
 
     if ( !FileExist( m_AdbFile ) )
     {
@@ -3966,7 +4053,11 @@ string VSPAEROMgrSingleton::ExecuteCpSlicer( FILE * logFile )
 
 void VSPAEROMgrSingleton::ComputeQuadTreeSlices( FILE * logFile )
 {
-    UpdateFilenames();
+    // Do not mutate manager state from the solver thread -- filenames were set on the GUI thread at launch.
+    if ( !m_SolverThreadActive )
+    {
+        UpdateFilenames();
+    }
 
     if ( !FileExist( m_AdbFile ) )
     {
@@ -6184,28 +6275,50 @@ void ControlSurfaceGroup::Write_STP_Data( FILE *InputFile )
     StringUtil::change_space_to_underscore( nospacename );
     fprintf( InputFile, "%s\n", nospacename.c_str() );
 
-    // surface names ( Cannot have trailing commas )
-    unsigned int i = 0;
-    for ( i = 0; i < m_ControlSurfVec.size() - 1; i++ )
+    // The surfaces a run meshes, with their deflection mixing gains, comma separated with no
+    // trailing comma.
+    string names;
+    string gains;
+    char gain[64];
+    for ( size_t i = 0; i < m_ControlSurfVec.size(); i++ )
     {
+        if ( !m_ControlSurfVec[i].isMeshed )
+        {
+            continue;
+        }
+
+        if ( !names.empty() )
+        {
+            names += ",";
+            gains += ", ";
+        }
+
         nospacename = m_ControlSurfVec[i].fullName;
         StringUtil::change_space_to_underscore( nospacename );
-        fprintf( InputFile, "%s,", nospacename.c_str() );
-    }
-    nospacename = m_ControlSurfVec[i++].fullName;
-    StringUtil::change_space_to_underscore( nospacename );
-    fprintf( InputFile, "%s\n", nospacename.c_str() );
+        names += nospacename;
 
-    // deflection mixing gains ( Cannot have trailing commas )
-    for ( i = 0; i < m_DeflectionGainVec.size() - 1; i++ )
-    {
-        fprintf( InputFile, "%.17g, ", m_DeflectionGainVec[i]->Get() );
+        snprintf( gain, sizeof( gain ), "%.17g", m_DeflectionGainVec[i]->Get() );
+        gains += gain;
     }
-    fprintf( InputFile, "%.17g\n", m_DeflectionGainVec[i++]->Get() );
+    fprintf( InputFile, "%s\n", names.c_str() );
+    fprintf( InputFile, "%s\n", gains.c_str() );
 
     // group deflection angle
     fprintf( InputFile, "%.17g\n", m_DeflectionAngle() );
 
+}
+
+int ControlSurfaceGroup::NumMeshed() const
+{
+    int n = 0;
+    for ( size_t i = 0; i < m_ControlSurfVec.size(); i++ )
+    {
+        if ( m_ControlSurfVec[i].isMeshed )
+        {
+            n++;
+        }
+    }
+    return n;
 }
 
 xmlNodePtr ControlSurfaceGroup::EncodeXml( xmlNodePtr & node )

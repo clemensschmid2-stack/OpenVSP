@@ -712,6 +712,11 @@ double ParasiteDragMgrSingleton::CalcReferenceBodyLength( int index )
 // Use weighted average to approximate reference chord
 double ParasiteDragMgrSingleton::CalcReferenceChord( int index )
 {
+    WingGeom *wing = dynamic_cast<WingGeom *>( m_DegenGeomVec[index].getParentGeom() );
+    if ( wing && wing->m_MAC() > 0 )
+    {
+        return wing->m_MAC();
+    }
     // TODO: Improve Reference Length Calculations
     vector <DegenStick> m_DegenStick = m_DegenGeomVec[index].getDegenSticks();
     double secArea, totalArea = 0, weightedChordSum = 0;
@@ -956,9 +961,40 @@ double ParasiteDragMgrSingleton::CalculateFinessRatioAndTOC( int isurf, int irow
 
     if ( m_DegenGeomVec[isurf].getType() == DegenGeom::SURFACE_TYPE )
     {
-        // Wing Type
-        it = max_element( degenSticks[0].toc.begin(), degenSticks[0].toc.end() );
-        finerat = *it;
+        if ( degenSticks.empty() || degenSticks[0].toc2.empty() )
+        {
+            return finerat;
+        }
+        // Wing Type: planform area weighted t/c, found on the section curve where there is one,
+        // with t/c and chord linear across each strip
+        const DegenStick &stick = degenSticks[0];
+        double area_sum = 0;
+        double toc_sum = 0;
+        for ( size_t j = 0; j + 1 < stick.toc2.size() && j + 1 < stick.chord.size(); j++ )
+        {
+            vec3d dle = stick.xle[j + 1] - stick.xle[j];
+            vec3d cdir = ( stick.xte[j] - stick.xle[j] ) + ( stick.xte[j + 1] - stick.xle[j + 1] );
+            cdir.normalize();
+            double width = ( dle - cdir * dot( dle, cdir ) ).mag();
+
+            double c0 = stick.chord[j];
+            double c1 = stick.chord[j + 1];
+            double t0 = stick.toc2[j];
+            double t1 = stick.toc2[j + 1];
+
+            area_sum += width * 0.5 * ( c0 + c1 );
+            toc_sum += width * ( 2.0 * c0 * t0 + c0 * t1 + c1 * t0 + 2.0 * c1 * t1 ) / 6.0;
+        }
+
+        if ( area_sum > 0 )
+        {
+            finerat = toc_sum / area_sum;
+        }
+        else
+        {
+            it = max_element( stick.toc2.begin(), stick.toc2.end() );
+            finerat = *it;
+        }
     }
     else if ( m_DegenGeomVec[isurf].getType() == DegenGeom::BODY_TYPE )
     {
@@ -3291,7 +3327,7 @@ string ParasiteDragMgrSingleton::ExportToCSV()
         res->Add( new NameValData( "Comp_f", new_geo_f, "Drag area." ) );
         res->Add( new NameValData( "Comp_CD", new_geo_CD, "Drag coefficient." ) );
         res->Add( new NameValData( "Comp_PercTotalCD", new_geo_percTotalCD, "Percent of total CD." ) );
-        res->Add( new NameValData( "Comp_SurfNum", m_geo_surfNum, "Geom surf number" ) );
+        res->Add( new NameValData( "Comp_SurfNum", new_geo_surfNum, "Geom surf number" ) );
     }
     else
     {

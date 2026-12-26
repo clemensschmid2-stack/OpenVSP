@@ -23,7 +23,7 @@ class ReferenceRuntimeTests(unittest.TestCase):
                  patch.object(geometry, 'run', return_value={}), \
                  patch.object(geometry, 'compare_geometry', return_value=(differences, 1)), \
                  patch.object(geometry, 'apply_shell_policy', side_effect=AssertionError('legacy waiver used')):
-                report = geometry.run_suite(root, root / 'results')
+                report = geometry.run_suite(root, root / 'results', references={'mass_shell': {}})
             self.assertEqual(report['status'], 'FAIL')
             self.assertEqual(report['failures'], 1)
             self.assertEqual(report['accepted_shell_differences'], 0)

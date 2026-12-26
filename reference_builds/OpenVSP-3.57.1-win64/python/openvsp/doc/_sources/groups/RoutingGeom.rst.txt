@@ -1,0 +1,68 @@
+RoutingGeom Functions
+=====================
+
+This group of API functions is used to create and manipulate RoutingGeom objects, which define wire routing paths between points in the model.
+
+.. currentmodule:: openvsp
+
+.. autosummary::
+
+    GetNumRoutingPts
+    AddRoutingPt
+    InsertRoutingPt
+    InsertRoutingPtByID
+    DelRoutingPt
+    DelRoutingPtByID
+    DelAllRoutingPt
+    MoveRoutingPt
+    MoveRoutingPtByID
+    GetRoutingPtID
+    GetAllRoutingPtIds
+    GetRoutingPtParentID
+    SetRoutingPtParentID
+    GetMainRoutingPtCoord
+    GetRoutingPtCoord
+    GetRoutingPtCoordByID
+    GetAllRoutingPtCoords
+    GetRoutingCurve
+
+
+Details
+-------
+
+.. autofunction:: GetNumRoutingPts
+
+.. autofunction:: AddRoutingPt
+
+.. autofunction:: InsertRoutingPt
+
+.. autofunction:: InsertRoutingPtByID
+
+.. autofunction:: DelRoutingPt
+
+.. autofunction:: DelRoutingPtByID
+
+.. autofunction:: DelAllRoutingPt
+
+.. autofunction:: MoveRoutingPt
+
+.. autofunction:: MoveRoutingPtByID
+
+.. autofunction:: GetRoutingPtID
+
+.. autofunction:: GetAllRoutingPtIds
+
+.. autofunction:: GetRoutingPtParentID
+
+.. autofunction:: SetRoutingPtParentID
+
+.. autofunction:: GetMainRoutingPtCoord
+
+.. autofunction:: GetRoutingPtCoord
+
+.. autofunction:: GetRoutingPtCoordByID
+
+.. autofunction:: GetAllRoutingPtCoords
+
+.. autofunction:: GetRoutingCurve
+
