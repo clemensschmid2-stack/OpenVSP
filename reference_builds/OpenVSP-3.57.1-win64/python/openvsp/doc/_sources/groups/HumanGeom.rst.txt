@@ -1,0 +1,17 @@
+HumanGeom Functions
+===================
+
+This group of functions is available for interacting with a HumanGeom through the API.
+
+.. currentmodule:: openvsp
+
+.. autosummary::
+
+    SetHumanPresetPose
+
+
+Details
+-------
+
+.. autofunction:: SetHumanPresetPose
+

@@ -1,0 +1,191 @@
+Geom Functions
+==============
+
+This group of functions is available for adding, deleting, and modifying OpenVSP Geoms through the API.
+
+.. currentmodule:: openvsp
+
+.. autosummary::
+
+    SetGeomMaterialName
+    GetGeomTypes
+    AddGeom
+    UpdateGeom
+    DeleteGeom
+    DeleteGeomVec
+    CutGeomToClipboard
+    CopyGeomToClipboard
+    PasteGeomClipboard
+    ConvertFuselageToStack
+    SetMdcPreset
+    ConvertMdcBodToStack
+    ConvertMdcFinToWing
+    FindGeoms
+    FindGeomsWithName
+    FindGeom
+    SetGeomName
+    GetGeomName
+    SetGeomCloneOriginal
+    GetGeomCloneOriginal
+    CloneGeomVec
+    SetGeomCloneNameSuffix
+    GetGeomCloneNameSuffix
+    ReplaceCloneGeom
+    FindGeomClones
+    GetGeomParmIDs
+    GetGeomTypeName
+    SetGeomParent
+    ReorderGeom
+    AttachGeomTexture
+    RemoveGeomTexture
+    GetGeomTextureIDVec
+    GetGeomTextureFileName
+    GetGeomParent
+    GetGeomSymAncestorID
+    GetGeomIncorporatedAncestorID
+    SetGeomSymAncestorID
+    SetGeomIncorporatedAncestorID
+    GetGeomChildren
+    GetNumMainSurfs
+    GetTotalNumSurfs
+    GetGeomVSPSurfType
+    GetGeomVSPSurfCfdType
+    GetGeomBBoxMax
+    GetGeomBBoxMin
+    SplitWingXSec
+    GetDriverGroup
+    ResetPropellerThickness
+    InitPropPreset
+    GetPropBladeXForm
+    GetPropBladeMotionXForm
+    PasteAirfoil
+    ClearSkinning
+    ResetGeomScale
+    AcceptGeomScale
+    GetPtCloudPnts
+    CreateNGonMeshGeom
+    CreateConvexHull
+    ProjectPtCloudPts
+
+
+Details
+-------
+
+.. autofunction:: SetGeomMaterialName
+
+.. autofunction:: GetGeomTypes
+
+.. autofunction:: AddGeom
+
+.. autofunction:: UpdateGeom
+
+.. autofunction:: DeleteGeom
+
+.. autofunction:: DeleteGeomVec
+
+.. autofunction:: CutGeomToClipboard
+
+.. autofunction:: CopyGeomToClipboard
+
+.. autofunction:: PasteGeomClipboard
+
+.. autofunction:: ConvertFuselageToStack
+
+.. autofunction:: SetMdcPreset
+
+.. autofunction:: ConvertMdcBodToStack
+
+.. autofunction:: ConvertMdcFinToWing
+
+.. autofunction:: FindGeoms
+
+.. autofunction:: FindGeomsWithName
+
+.. autofunction:: FindGeom
+
+.. autofunction:: SetGeomName
+
+.. autofunction:: GetGeomName
+
+.. autofunction:: SetGeomCloneOriginal
+
+.. autofunction:: GetGeomCloneOriginal
+
+.. autofunction:: CloneGeomVec
+
+.. autofunction:: SetGeomCloneNameSuffix
+
+.. autofunction:: GetGeomCloneNameSuffix
+
+.. autofunction:: ReplaceCloneGeom
+
+.. autofunction:: FindGeomClones
+
+.. autofunction:: GetGeomParmIDs
+
+.. autofunction:: GetGeomTypeName
+
+.. autofunction:: SetGeomParent
+
+.. autofunction:: ReorderGeom
+
+.. autofunction:: AttachGeomTexture
+
+.. autofunction:: RemoveGeomTexture
+
+.. autofunction:: GetGeomTextureIDVec
+
+.. autofunction:: GetGeomTextureFileName
+
+.. autofunction:: GetGeomParent
+
+.. autofunction:: GetGeomSymAncestorID
+
+.. autofunction:: GetGeomIncorporatedAncestorID
+
+.. autofunction:: SetGeomSymAncestorID
+
+.. autofunction:: SetGeomIncorporatedAncestorID
+
+.. autofunction:: GetGeomChildren
+
+.. autofunction:: GetNumMainSurfs
+
+.. autofunction:: GetTotalNumSurfs
+
+.. autofunction:: GetGeomVSPSurfType
+
+.. autofunction:: GetGeomVSPSurfCfdType
+
+.. autofunction:: GetGeomBBoxMax
+
+.. autofunction:: GetGeomBBoxMin
+
+.. autofunction:: SplitWingXSec
+
+.. autofunction:: GetDriverGroup
+
+.. autofunction:: ResetPropellerThickness
+
+.. autofunction:: InitPropPreset
+
+.. autofunction:: GetPropBladeXForm
+
+.. autofunction:: GetPropBladeMotionXForm
+
+.. autofunction:: PasteAirfoil
+
+.. autofunction:: ClearSkinning
+
+.. autofunction:: ResetGeomScale
+
+.. autofunction:: AcceptGeomScale
+
+.. autofunction:: GetPtCloudPnts
+
+.. autofunction:: CreateNGonMeshGeom
+
+.. autofunction:: CreateConvexHull
+
+.. autofunction:: ProjectPtCloudPts
+

@@ -1,0 +1,137 @@
+Visualization Functions
+=======================
+
+The following group of functions allow for the OpenVSP GUI to be manipulated through the API.
+
+.. currentmodule:: openvsp
+
+.. autosummary::
+
+    InitGUI
+    StartGUI
+    EnableStopGUIMenuItem
+    DisableStopGUIMenuItem
+    StopGUI
+    PopupMsg
+    UpdateGUI
+    IsGUIBuild
+    Lock
+    Unlock
+    IsEventLoopRunning
+    ScreenGrab
+    VectorScreenGrab
+    SetViewAxis
+    SetShowBorders
+    SetGeomDrawType
+    SetGeomWireColor
+    SetGeomDisplayType
+    GetGeomDrawType
+    GetGeomDisplayType
+    GetGeomDisplayTessPnts
+    GetGeomWireColor
+    GetGeomMaterialName
+    AddMaterial
+    GetMaterialNames
+    GetNumLights
+    FindLight
+    GetLightIDVec
+    SetBackground
+    SetAllViews
+    SetView
+    FitAllViews
+    ResetViews
+    SetWindowLayout
+    SetGUIElementDisable
+    SetGUIScreenDisable
+    SetGeomScreenDisable
+    HideScreen
+    ShowScreen
+    SetWindowMode
+    GetWindowMode
+
+
+Details
+-------
+
+.. autofunction:: InitGUI
+
+.. autofunction:: StartGUI
+
+.. autofunction:: EnableStopGUIMenuItem
+
+.. autofunction:: DisableStopGUIMenuItem
+
+.. autofunction:: StopGUI
+
+.. autofunction:: PopupMsg
+
+.. autofunction:: UpdateGUI
+
+.. autofunction:: IsGUIBuild
+
+.. autofunction:: Lock
+
+.. autofunction:: Unlock
+
+.. autofunction:: IsEventLoopRunning
+
+.. autofunction:: ScreenGrab
+
+.. autofunction:: VectorScreenGrab
+
+.. autofunction:: SetViewAxis
+
+.. autofunction:: SetShowBorders
+
+.. autofunction:: SetGeomDrawType
+
+.. autofunction:: SetGeomWireColor
+
+.. autofunction:: SetGeomDisplayType
+
+.. autofunction:: GetGeomDrawType
+
+.. autofunction:: GetGeomDisplayType
+
+.. autofunction:: GetGeomDisplayTessPnts
+
+.. autofunction:: GetGeomWireColor
+
+.. autofunction:: GetGeomMaterialName
+
+.. autofunction:: AddMaterial
+
+.. autofunction:: GetMaterialNames
+
+.. autofunction:: GetNumLights
+
+.. autofunction:: FindLight
+
+.. autofunction:: GetLightIDVec
+
+.. autofunction:: SetBackground
+
+.. autofunction:: SetAllViews
+
+.. autofunction:: SetView
+
+.. autofunction:: FitAllViews
+
+.. autofunction:: ResetViews
+
+.. autofunction:: SetWindowLayout
+
+.. autofunction:: SetGUIElementDisable
+
+.. autofunction:: SetGUIScreenDisable
+
+.. autofunction:: SetGeomScreenDisable
+
+.. autofunction:: HideScreen
+
+.. autofunction:: ShowScreen
+
+.. autofunction:: SetWindowMode
+
+.. autofunction:: GetWindowMode
+

@@ -1,0 +1,86 @@
+Results Plot Functions
+======================
+
+This group is for functions that make and edit Results plots.  Plots are saved with the model and shown on the Plot tab of the Results viewer.  Each plot holds curves that name the kinds of Result and the variables they plot.
+
+.. currentmodule:: openvsp
+
+.. autosummary::
+
+    AddResultsPlot
+    CopyResultsPlot
+    DeleteResultsPlot
+    DeleteAllResultsPlots
+    WriteResultsPlotFile
+    ReadResultsPlotFile
+    GetAllResultsPlotIDs
+    SetActiveResultsPlot
+    GetActiveResultsPlot
+    AddResultsCurve
+    DeleteResultsCurve
+    GetResultsCurveIDs
+    SetResultsCurveSources
+    GetResultsCurveSourceNames
+    GetResultsCurveSourceCaseNames
+    SetResultsCurveXVar
+    GetResultsCurveXVar
+    SetResultsCurveYVars
+    GetResultsCurveYVars
+    GetResultsCurveResultIDs
+    SetResultsCurveChosenIDs
+    GetResultsCurveChosenIDs
+    GetResultsPlotVarLabels
+    GetResultsPlotVarData
+
+
+Details
+-------
+
+.. autofunction:: AddResultsPlot
+
+.. autofunction:: CopyResultsPlot
+
+.. autofunction:: DeleteResultsPlot
+
+.. autofunction:: DeleteAllResultsPlots
+
+.. autofunction:: WriteResultsPlotFile
+
+.. autofunction:: ReadResultsPlotFile
+
+.. autofunction:: GetAllResultsPlotIDs
+
+.. autofunction:: SetActiveResultsPlot
+
+.. autofunction:: GetActiveResultsPlot
+
+.. autofunction:: AddResultsCurve
+
+.. autofunction:: DeleteResultsCurve
+
+.. autofunction:: GetResultsCurveIDs
+
+.. autofunction:: SetResultsCurveSources
+
+.. autofunction:: GetResultsCurveSourceNames
+
+.. autofunction:: GetResultsCurveSourceCaseNames
+
+.. autofunction:: SetResultsCurveXVar
+
+.. autofunction:: GetResultsCurveXVar
+
+.. autofunction:: SetResultsCurveYVars
+
+.. autofunction:: GetResultsCurveYVars
+
+.. autofunction:: GetResultsCurveResultIDs
+
+.. autofunction:: SetResultsCurveChosenIDs
+
+.. autofunction:: GetResultsCurveChosenIDs
+
+.. autofunction:: GetResultsPlotVarLabels
+
+.. autofunction:: GetResultsPlotVarData
+

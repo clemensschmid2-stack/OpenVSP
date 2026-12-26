@@ -59,7 +59,7 @@ than 10 degrees; the difficult-state cases exercise this path-dependence guard.
 `run_state_continuation_regression.py` generates deterministic thin and thick
 wing cases and compares results by physical state rather than `case_id`. These
 are candidate cold-versus-continuation correctness comparisons, not parity.
-Current parity uses the pinned official OpenVSP 3.52.2 reference distribution.
+Current parity uses the pinned official OpenVSP 3.57.1 reference distribution.
 
 - **Candidate cold control:** fixed maximum wake iterations, no continuation.
 - **Forward continuation:** normal P/Q/R/control traversal.
@@ -80,7 +80,7 @@ Current parity uses the pinned official OpenVSP 3.52.2 reference distribution.
 
 ## Acceptance gates
 
-- Official OpenVSP 3.52.2 reference-build parity: zero failures.
+- Official OpenVSP 3.57.1 reference-build parity: zero failures.
 - No missing or duplicate physical states; all values finite.
 - Integrated and optional-load values satisfy
   `abs(candidate-reference) <= 5e-4 + 1e-4*abs(reference)`.

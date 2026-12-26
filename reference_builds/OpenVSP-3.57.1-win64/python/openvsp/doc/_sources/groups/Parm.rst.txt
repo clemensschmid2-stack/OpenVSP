@@ -1,0 +1,80 @@
+Parm Functions
+==============
+
+Every Parm in OpenVSP can be accessed and modified through the functions defined in this API group. Every Parm has an associated ParmContainer.
+
+.. currentmodule:: openvsp
+
+.. autosummary::
+
+    GetParm
+    ValidParm
+    SetParmVal
+    SetParmValLimits
+    SetParmValUpdate
+    SetParmVals
+    GetParmVal
+    GetIntParmVal
+    GetBoolParmVal
+    SetParmUpperLimit
+    GetParmUpperLimit
+    SetParmLowerLimit
+    GetParmLowerLimit
+    GetParmType
+    GetParmActiveFlag
+    GetParmName
+    GetParmGroupName
+    GetParmDisplayGroupName
+    GetParmContainer
+    SetParmDescript
+    GetParmDescript
+    FindParm
+
+
+Details
+-------
+
+.. autofunction:: GetParm
+
+.. autofunction:: ValidParm
+
+.. autofunction:: SetParmVal
+
+.. autofunction:: SetParmValLimits
+
+.. autofunction:: SetParmValUpdate
+
+.. autofunction:: SetParmVals
+
+.. autofunction:: GetParmVal
+
+.. autofunction:: GetIntParmVal
+
+.. autofunction:: GetBoolParmVal
+
+.. autofunction:: SetParmUpperLimit
+
+.. autofunction:: GetParmUpperLimit
+
+.. autofunction:: SetParmLowerLimit
+
+.. autofunction:: GetParmLowerLimit
+
+.. autofunction:: GetParmType
+
+.. autofunction:: GetParmActiveFlag
+
+.. autofunction:: GetParmName
+
+.. autofunction:: GetParmGroupName
+
+.. autofunction:: GetParmDisplayGroupName
+
+.. autofunction:: GetParmContainer
+
+.. autofunction:: SetParmDescript
+
+.. autofunction:: GetParmDescript
+
+.. autofunction:: FindParm
+

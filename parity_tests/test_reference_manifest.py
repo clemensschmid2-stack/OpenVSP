@@ -51,7 +51,7 @@ def test_openvsp_requires_reference_files_to_be_tracked(monkeypatch, tracked):
     relative = 'python/openvsp/openvsp/_vsp.pyd'
     manifest = {'files': {relative: 'already-verified-hash'}}
     monkeypatch.setattr(refs, 'verify_files', lambda *args: manifest)
-    listing = 'reference_builds/OpenVSP-3.52.2-win64/'+relative+'\0' if tracked else ''
+    listing = 'reference_builds/OpenVSP-3.57.1-win64/'+relative+'\0' if tracked else ''
     monkeypatch.setattr(refs.subprocess, 'check_output', lambda *args, **kwargs: listing)
     if tracked:
         assert refs.verify_openvsp() == manifest

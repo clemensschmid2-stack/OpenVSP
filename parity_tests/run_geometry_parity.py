@@ -67,20 +67,23 @@ def apply_shell_policy(case, differences):
     return differences, failures, accepted
 
 
-def run_suite(custom, work, timeout=180, rtol=1e-6, atol=1e-8):
+def run_suite(custom, work, timeout=180, rtol=1e-6, atol=1e-8, references=None):
+    if references is None:
+        from official_results import load
+        references = load()['geometry']
     work = work.resolve()
     work.mkdir(parents=True, exist_ok=False)
     report = dict(status='RUNNING', official=str(DEFAULT_OFFICIAL.resolve()), custom=str(custom.resolve()),
                   rtol=rtol, atol=atol, cases=[], failures=0, strict_failures=0,
                   accepted_shell_differences=0,
-                  shell_policy='strict 3.52.2 parity; historical 3.51.2 exception inactive')
+                  shell_policy='strict 3.57.1 parity; historical 3.51.2 exception inactive')
     for label, distribution in [('official', DEFAULT_OFFICIAL), ('custom', custom)]:
         extension = python_package(distribution) / 'openvsp/_vsp.pyd'
         report[label + '_sha256'] = hashlib.sha256(extension.read_bytes()).hexdigest()
     try:
         for case in CASES:
             print(f'Geometry parity: {case}', flush=True)
-            reference = run(DEFAULT_OFFICIAL.resolve(), case, work / case / 'official', timeout)
+            reference = references[case]
             candidate = run(custom.resolve(), case, work / case / 'custom', timeout)
             if case == 'shell_analytic':
                 differences, failures = compare_geometry(candidate['expected'], candidate['actual'], rtol, atol)

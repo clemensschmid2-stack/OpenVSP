@@ -8,14 +8,34 @@ the official-reference gates below.
 ## Official-reference parity policy
 
 Every test described as **parity** compares the custom build with the official
-OpenVSP 3.52.2 distribution under
-`reference_builds/OpenVSP-3.52.2-win64`. A binary copied from `main`, another
+OpenVSP 3.57.1 distribution under
+`reference_builds/OpenVSP-3.57.1-win64`. A binary copied from `main`, another
 branch, or a previous custom build is never a parity reference. The parity
 runner intentionally provides no command-line option for replacing the
 official reference path.
 
+Normal parity runs calculate only the candidate. The pinned
+[results](official-3.57.1.json) contain nine geometry cases, four solver
+cases and the generated thin and thick inputs for the split-control checks.
+The report records the results SHA-256. The runner verifies the Git inventory,
+the official file hashes, the results checksum and the worker fingerprints.
+A failed check stops the run. No local candidate can populate the reference.
+The separate lookup regression still uses the official API to prepare its
+geometry with solver execution disabled.
+
+For a reviewed reference or fixture change, use Windows x64 and CPython 3.13
+from this directory. Run `python official_results.py <new-output.json>` in an
+environment with NumPy, Matplotlib and six. This creates a separate file and
+refuses to overwrite existing data. Verify the archive and manifest, review
+the numerical changes, update the versioned JSON and EXPECTED_SHA256 in
+[official_results.py](official_results.py) together, then rerun the full gate.
+Raw output can contain timing fields and generated geometry IDs. Compare the
+numerical fields with the existing tolerances. Never edit expected values to
+match a candidate. The archive identity and backports are in the
+[reference notes](../reference_builds/README.md).
+
 This suite creates a deterministic NACA 0012-style wing and compares the
-official OpenVSP 3.52.2 distribution with the local full build. It runs thin
+official OpenVSP 3.57.1 distribution with the local full build. It runs thin
 and thick geometry modes, each with a base alpha sweep and a default stability
 analysis. Each generated model also runs `MassProp` with 81 slices and compares
 mass, center of gravity, and inertia results. VSPAERO is restricted to one
@@ -27,7 +47,7 @@ The main runner also includes `run_geometry_parity.py`: dedicated solid/shell
 and selected-set mass properties, CompGeom, PlanarSlice, Projection, DegenGeom,
 and ParasiteDrag. Numerical vectors and matrices are included. A separate
 tetrahedral-shell analytical check verifies the custom shell-inertia correction.
-The 3.52.2 baseline includes upstream shell and solid inertia fixes. Strict
+The 3.57.1 baseline retains upstream shell and solid inertia fixes. Strict
 parity is required; the historical 3.51.2 shell exception is no longer applied.
 The independent analytical shell check remains mandatory.
 
@@ -52,7 +72,7 @@ solves: base, positive control, and negative control.
 The explicit Forward, Backward, and Central tables in every custom `.stab`
 file are mandatory test inputs. Every table entry must be finite, and every
 Central entry must equal `(Forward + Backward) / 2` within the printed-output
-tolerance. This check reads the solver file directly; OpenVSP 3.52.2 result
+tolerance. This check reads the solver file directly; OpenVSP 3.57.1 result
 objects expose only the legacy forward fields and cannot prove that the new
 tables exist.
 
@@ -157,7 +177,7 @@ normal sweep and `-stab` results in both thin and thick modes. Candidate-only
 batch/resume/range invariance continues to compare `CFy/CFz` normally.
 
 `run_native_regression.bat` is the mandatory combined gate. It runs official
-3.52.2 parity first and continuation correctness second; it does not invoke the
+3.57.1 parity first and continuation correctness second; it does not invoke the
 historical stable-main regression. With no argument it uses the installed custom
 distribution. To validate an incremental executable without installing it,
 pass its path as the sole argument:

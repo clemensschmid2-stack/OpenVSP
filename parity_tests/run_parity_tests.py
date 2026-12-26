@@ -18,7 +18,7 @@ from datetime import datetime
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent
-DEFAULT_OFFICIAL = ROOT / "reference_builds" / "OpenVSP-3.52.2-win64"
+DEFAULT_OFFICIAL = ROOT / "reference_builds" / "OpenVSP-3.57.1-win64"
 DEFAULT_CUSTOM = ROOT / "build-msvc-full" / "install"
 CASES = (("thin", "base"), ("thin", "stab"), ("thick", "base"), ("thick", "stab"))
 VOLATILE_FIELDS = {"Wall_Time", "WallTime", "Analysis_Duration_Sec"}
@@ -1004,15 +1004,18 @@ def main() -> int:
     optimized_checks: list[dict[str, object]] = []
     selective_control_checks: list[dict[str, object]] = []
 
+    from official_results import EXPECTED_SHA256, load
+    baseline = load()
+    report["official_results_sha256"] = EXPECTED_SHA256
     from run_geometry_parity import run_suite
-    geometry_report = run_suite(custom, work / "geometry_analyses", args.timeout, args.rtol, args.atol)
+    geometry_report = run_suite(custom, work / "geometry_analyses", args.timeout, args.rtol, args.atol,
+                                baseline["geometry"])
     report["geometry_analyses"] = geometry_report
     total_failures += geometry_report["failures"]
 
     for mode, analysis in CASES:
         case_name = f"{mode}_{analysis}"
-        print(f"Running {case_name}: official", flush=True)
-        official_result = run_case(official, mode, analysis, work / case_name / "official", args.timeout)
+        official_result = baseline["solver"][case_name]
         print(f"Running {case_name}: custom", flush=True)
         custom_result = run_case(
             custom, mode, analysis, work / case_name / "custom", args.timeout,

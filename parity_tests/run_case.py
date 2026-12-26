@@ -92,7 +92,15 @@ def main() -> None:
     vsp.SetParmVal(wing_id, "Tess_W", "Shape", 25)
     vsp.AddSubSurf(wing_id, vsp.SS_CONTROL, 0)
     vsp.Update()
+    # Recent OpenVSP filters groups against the manager's active geometry sets.
+    thick = vsp.SET_ALL if args.mode == "thick" else vsp.SET_NONE
+    thin = vsp.SET_ALL if args.mode == "thin" else vsp.SET_NONE
+    settings = vsp.FindContainer("VSPAEROSettings", 0)
+    for name, value in (("GeomSet", thick), ("ThinGeomSet", thin)):
+        vsp.SetParmVal(vsp.FindParm(settings, name, "VSPAERO"), value)
+    vsp.Update()
     vsp.AutoGroupVSPAEROControlSurfaces()
+    vsp.Update()
     vsp.SetVSPAERORefWingID(wing_id)
     vsp.WriteVSPFile("parity_wing.vsp3", vsp.SET_ALL)
 
@@ -118,7 +126,8 @@ def main() -> None:
 
     sweep = "VSPAEROSweep"
     vsp.SetAnalysisInputDefaults(sweep)
-    set_int(vsp, sweep, "GeomSet", vsp.SET_ALL)
+    set_int(vsp, sweep, "GeomSet", thick)
+    set_int(vsp, sweep, "ThinGeomSet", thin)
     set_int(vsp, sweep, "RefFlag", 0)
     set_double(vsp, sweep, "Sref", 15.0)
     set_double(vsp, sweep, "bref", 10.0)

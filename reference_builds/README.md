@@ -3,7 +3,15 @@
 This directory contains unmodified official OpenVSP binary distributions used
 for parity and regression checks while changing the VSPAERO sources.
 
-## OpenVSP-3.51.2-win64
+## Active reference OpenVSP 3.57.1
+
+The [official Windows x64 Python 3.13 archive](https://openvsp.org/download.php)
+is preserved byte for byte after extraction. The [manifest](openvsp-3.57.1-manifest.json)
+records its URL, SHA-256, tag, commit and all 1,052 files. Older 3.52.2 and
+3.51.2 distributions remain historical evidence. See [parity](../parity_tests/README.md)
+for reference regeneration and validation.
+
+## Historical OpenVSP-3.51.2-win64
 
 - Version: OpenVSP 3.51.2
 - Platform: Windows x64

@@ -34,9 +34,9 @@ def verify_files(directory, manifest_path=None):
 
 
 def verify_openvsp():
-    manifest_path = REFERENCES/'openvsp-3.52.2-manifest.json'
+    manifest_path = REFERENCES/'openvsp-3.57.1-manifest.json'
     repository = ROOT
-    prefix = 'reference_builds/OpenVSP-3.52.2-win64/'
+    prefix = 'reference_builds/OpenVSP-3.57.1-win64/'
     manifest = verify_files(repository/prefix, manifest_path)
     # Locally present ignored binaries must not conceal an incomplete published reference.
     tracked = subprocess.check_output(

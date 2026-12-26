@@ -2,7 +2,28 @@
 
 This fork is derived from NASA's OpenVSP project.
 
-## Unreleased - upstream OpenVSP 3.52.2
+## Unreleased - selected fixes through OpenVSP 3.57.1
+
+The fork keeps its 3.52.2 API base and VDS extensions. The
+[official reference](reference_builds/README.md) advances to 3.57.1.
+[Parity](parity_tests/README.md) reuses verified official results and
+always runs the candidate. The obsolete 3.51.2 waiver remains inactive.
+
+- Backport upstream bbaf2095, d21da89e and 145b93cb for additive control
+  deflections, adjoint side-force derivatives and leading-edge selection.
+  Start new State Sweeps. The physics identifier rejects pre-update resumes.
+- Apply dcc6129a0 for the native GUI launch race. Adapt 22c6b54b to filter
+  control names and gains by mesh set and symmetry while retaining the
+  model's group membership across set changes.
+- Apply 273dddf9 and b8ec7e05 for empty slice centers and section thickness.
+  Adapt 7777767d and 74d54e11 for wing MAC and area-weighted thickness in
+  Parasite Drag. Match surface numbers to the exported component rows.
+- Local comparison with 3.57.1 passed all nine geometry analyses, four
+  solver cases, optimized modes, selected controls and State Sweep checks.
+  The three offset slice tests and a full/half/full control-group test passed.
+  These checks do not certify every upstream feature or native GUI timing.
+
+## Earlier changes on the OpenVSP 3.52.2 base
 
 - Split State Sweep circulation/wake warm starts (`-state-warm-start`) and
   tolerance-controlled early wake convergence (`-state-early-convergence`).
