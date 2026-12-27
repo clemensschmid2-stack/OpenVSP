@@ -6,7 +6,9 @@ solver = Path(sys.argv[1]).resolve()
 os.add_dll_directory(str(solver.parent))
 import openvsp as v
 
-hershey = sys.argv[2] == "wing"
+mode = sys.argv[2]
+hershey = mode == "wing"
+pitching = mode == "pitching"
 v.VSPRenew()
 v.SetVSPAEROPath(str(solver.parent))
 if Path(v.GetVSPAEROPath()).resolve() != solver.parent:
@@ -16,18 +18,27 @@ for name, x, z, span, c, vert in [
     ("Tail", 4, 0.4, 2, 0.8, 0),
     ("Fin", 4, 0.6, 2, 1, 1),
 ]:
-    if hershey and name != "Wing":
+    if (hershey or pitching) and name != "Wing":
         continue
+    if pitching:
+        span = 20
+    tapered = name == "Wing" and mode == "swept"
     w = v.AddGeom("WING", "")
     v.SetGeomName(w, name)
+    if pitching:
+        surf = v.GetXSecSurf(w, 0)
+        for i in range(v.GetNumXSec(surf)):
+            param = v.GetXSecParm(v.GetXSec(surf, i), "ThickChord")
+            if not param or abs(v.SetParmVal(param, 0.12) - 0.12) > 1e-8:
+                raise ValueError("Airfoil thickness")
     v.SetDriverGroup(
         w, 1, v.SPAN_WSECT_DRIVER, v.ROOTC_WSECT_DRIVER, v.TIPC_WSECT_DRIVER
     )
     for k, val in [
         ("Span", span),
-        ("Root_Chord", c),
-        ("Tip_Chord", c),
-        ("Sweep", 0),
+        ("Root_Chord", 1.4 if tapered else c),
+        ("Tip_Chord", 0.6 if tapered else c),
+        ("Sweep", 20 if tapered else 0),
         ("Twist", 0),
         ("Dihedral", 0),
     ]:
@@ -41,7 +52,18 @@ for name, x, z, span, c, vert in [
     if vert:
         v.SetParmVal(w, "Sym_Planar_Flag", "Sym", 0)
     v.SetParmVal(w, "Tess_W", "Shape", 17)
-    v.SetParmVal(w, "SectTess_U", "XSec_1", 21 if name == "Wing" else 13)
+    v.SetParmVal(
+        w, "SectTess_U", "XSec_1", 41 if pitching else (21 if name == "Wing" else 13)
+    )
+    if mode == "control" and name == "Tail":
+        sub = v.AddSubSurf(w, v.SS_CONTROL, 0)
+        for key, value in (
+            ("UStart", 0),
+            ("UEnd", 1),
+            ("Length_C_Start", 0.25),
+            ("Length_C_End", 0.25),
+        ):
+            v.SetParmVal(sub, key, "SS_Control", value)
     v.Update()
     if (
         abs(v.GetParmVal(w, "TotalArea", "WingGeom") - span * c * (1 if vert else 2))
@@ -52,6 +74,13 @@ v.SetParmVal(
     v.FindParm(v.FindContainer("VSPAEROSettings", 0), "CpSliceFlag", "VSPAERO"), 0
 )
 v.Update()
+if mode == "control":
+    settings = v.FindContainer("VSPAEROSettings", 0)
+    for key, value in (("GeomSet", v.SET_NONE), ("ThinGeomSet", v.SET_ALL)):
+        v.SetParmVal(v.FindParm(settings, key, "VSPAERO"), value)
+    v.Update()
+    v.AutoGroupVSPAEROControlSurfaces()
+    v.Update()
 v.WriteVSPFile("rates.vsp3", v.SET_ALL)
 for a in ["VSPAEROComputeGeometry", "VSPAEROSweep"]:
     v.SetAnalysisInputDefaults(a)
@@ -68,8 +97,8 @@ for a in ["VSPAEROComputeGeometry", "VSPAEROSweep"]:
         }.items():
             v.SetIntAnalysisInput(a, k, [val], 0)
         for k, val in {
-            "Sref": 10,
-            "bref": 10,
+            "Sref": 40 if pitching else 10,
+            "bref": 40 if pitching else 10,
             "cref": 1,
             "Xcg": 0 if hershey else 0.25,
             "MachStart": 0.1,

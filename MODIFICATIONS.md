@@ -1,5 +1,9 @@
 # Modifications
 
+## Unreleased - extended rates
+
+[Run combined rate and pitching-airfoil checks](parity_tests/independent/README.md#extended-body-rates).
+
 ## Unreleased - supplementary AVL validation
 
 [Compare steady rate derivatives and rectangular-wing loads](parity_tests/independent/README.md)

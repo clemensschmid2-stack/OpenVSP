@@ -58,3 +58,56 @@ by symmetry zeros. Physical equivalence uses 1e-10 absolute and reflection
 uses 1e-5 to allow iterative asymmetry. These are provisional engineering
 screens chosen after initial characterization. No unsteady damping, frequency
 response, stall or flight-test validation is implied.
+
+## Extended body rates
+
+Run with the same environment and a fresh output directory.
+
+~~~powershell
+python parity_tests/independent/test_extended.py
+python parity_tests/independent/extended.py C:/path/to/vspaero.exe C:/scratch/extended
+~~~
+
+At Mach 0.1, test all 27 combinations of zero and both signs of
+pb/(2V) = 0.03, qc/(2V) = 0.01 and rb/(2V) = 0.03.
+CASES in extended.py specifies nine configurations. Start at zero angles,
+add 5 degrees incidence, then sideslip of either sign (3 degrees).
+At positive sideslip also test an aft rotation and moment origin (x/c = 0.60),
+a 20 degree swept wing with root/tip chords 1.4/0.6, and a full-span
+25% chord elevator at -5, 0 and +5 degrees. Opposite hinge gains give
+symmetric elevator motion in the generated VSPAERO input. All cases retain
+the original reference area, span and chord.
+
+The cached AVL 3.52 FT rows follow POINTS order (r varies fastest) and
+FIELDS order. Only maintainers regenerating the reference need to run
+`python parity_tests/independent/generate_avl.py avl352.exe new.json`.
+This utility switches AVL rates to body axes and verifies the reported
+conditions. Review any geometry, grid, file and checksum changes together.
+
+In report.json each case records static bias and the largest discrepancy
+in increments from its own zero-rate state. Divide by the largest absolute
+AVL increment for that coefficient across the case. The provisional screens
+flag fractions above 30%, relative errors above 25% in centered principal
+damping slopes, and above 30% in static pitching moment changes for CG and
+elevator. Reflect sideslip, roll and yaw rates together and reverse lateral
+load signs. Maximum absolute reflection residual must be at most 0.001.
+These broad limits detect gross discrepancies across different meshes and
+models. They do not define accuracy requirements for aircraft design.
+
+### Experimental pitch diagnostic
+
+Compare with [NASA CFL3D Case 3](https://nasa.github.io/CFL3D/Cfl3dv6/cfl3dv6_testcases.html#pitch)
+using the archived [eight measured points](https://nasa.github.io/CFL3D/Cfl3dv6/2DTestcases/Pitch/alphaclcm_exp.dat).
+For Mach 0.6 and Reynolds number 4.8 million, assume sinusoidal quarter-chord
+pitch about 4.86 degrees with amplitude 2.44 degrees and reduced frequency
+0.081. The rate magnitude is 0.081 times the square root of amplitude squared
+minus angular excursion squared, using radians. Infer increasing incidence
+for rows 1, 2, 7 and 8 from cycle order. Run both signs and zero at each
+angle. loads.json stores negative, zero and positive rates in that order.
+Compare the selected branch and zero-rate predictions with the measurements
+using RMS errors for lift and pitching moment.
+
+This diagnostic uses integrated steady thin-wing loads at aspect ratio 40
+as a proxy for a two-dimensional oscillating NACA 0012. Finite span and
+missing flow history limit agreement. Experimental errors are reported
+without pass criteria. Roll and yaw have numerical comparisons only.
