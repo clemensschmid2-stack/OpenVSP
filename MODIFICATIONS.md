@@ -1,5 +1,9 @@
 # Modifications
 
+## Unreleased - experimental yaw benchmarks
+
+[Compare steady yaw with NACA TN 1669 and TN 2483](parity_tests/independent/README.md#naca-curved-flow-comparisons).
+
 ## Unreleased - extended rates
 
 [Run combined rate and pitching-airfoil checks](parity_tests/independent/README.md#extended-body-rates).

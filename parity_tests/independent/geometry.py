@@ -1,3 +1,4 @@
+import json
 import os
 import sys
 from pathlib import Path
@@ -13,11 +14,15 @@ v.VSPRenew()
 v.SetVSPAEROPath(str(solver.parent))
 if Path(v.GetVSPAEROPath()).resolve() != solver.parent:
     raise RuntimeError("Unexpected VSPAERO path")
-for name, x, z, span, c, vert in [
+surfaces = [
     ("Wing", 0, 0, 5, 1, 0),
     ("Tail", 4, 0.4, 2, 0.8, 0),
     ("Fin", 4, 0.6, 2, 1, 1),
-]:
+]
+model = json.loads(Path("model.json").read_text()) if mode == "naca" else None
+if model:
+    surfaces = [(n, x, 0, b, c, vrt) for n, x, b, c, sw, vrt in model["surfaces"]]
+for index, (name, x, z, span, c, vert) in enumerate(surfaces):
     if (hershey or pitching) and name != "Wing":
         continue
     if pitching:
@@ -25,7 +30,7 @@ for name, x, z, span, c, vert in [
     tapered = name == "Wing" and mode == "swept"
     w = v.AddGeom("WING", "")
     v.SetGeomName(w, name)
-    if pitching:
+    if pitching or model:
         surf = v.GetXSecSurf(w, 0)
         for i in range(v.GetNumXSec(surf)):
             param = v.GetXSecParm(v.GetXSec(surf, i), "ThickChord")
@@ -38,7 +43,7 @@ for name, x, z, span, c, vert in [
         ("Span", span),
         ("Root_Chord", 1.4 if tapered else c),
         ("Tip_Chord", 0.6 if tapered else c),
-        ("Sweep", 20 if tapered else 0),
+        ("Sweep", model["surfaces"][index][4] if model else (20 if tapered else 0)),
         ("Twist", 0),
         ("Dihedral", 0),
     ]:
@@ -55,6 +60,9 @@ for name, x, z, span, c, vert in [
     v.SetParmVal(
         w, "SectTess_U", "XSec_1", 41 if pitching else (21 if name == "Wing" else 13)
     )
+    if model and model["fine"]:
+        v.SetParmVal(w, "Tess_W", "Shape", 25)
+        v.SetParmVal(w, "SectTess_U", "XSec_1", 31 if name == "Wing" else 19)
     if mode == "control" and name == "Tail":
         sub = v.AddSubSurf(w, v.SS_CONTROL, 0)
         for key, value in (

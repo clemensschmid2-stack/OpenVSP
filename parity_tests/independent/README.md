@@ -111,3 +111,77 @@ This diagnostic uses integrated steady thin-wing loads at aspect ratio 40
 as a proxy for a two-dimensional oscillating NACA 0012. Finite span and
 missing flow history limit agreement. Experimental errors are reported
 without pass criteria. Roll and yaw have numerical comparisons only.
+
+## NACA curved-flow comparisons
+
+Run from the OpenVSP repository using the same Python environment as above.
+Use a new directory. No network connection or AVL installation is needed.
+
+~~~powershell
+python parity_tests/independent/test_naca.py
+python parity_tests/independent/naca.py C:/path/to/vspaero.exe C:/scratch/naca-yaw
+~~~
+
+Each mesh has 156 independently started states. The output contains model
+definitions, raw solver files, base and fine loads.json and a report.json.
+Each report row gives the experimental estimate, both predictions at both
+resolutions, signed fine minus experiment and fine minus base differences.
+Summary values are means of absolute differences within each metric.
+A successful command confirms data processing, not physical agreement.
+
+### Experimental inputs
+
+- [TN 1669](https://ntrs.nasa.gov/api/citations/19930082295/downloads/19930082295.pdf)
+  uses the nine untapered wings in Figure 2 and the four curvatures and
+  conventional Reynolds numbers per wing in Table I. MEASURED in naca.py
+  records the first experimental marker in each panel of Figure 11 and
+  the low-lift slope in Figure 13. Match the first marker by interpolating
+  yaw damping against zero-rate lift. Estimate the rolling derivative
+  slope against lift by a straight-line fit using 0, 2 and 4 degrees.
+  The original low-lift fit interval is not reproduced exactly.
+- [TN 2483](https://ntrs.nasa.gov/api/citations/19930083055/downloads/19930083055.pdf)
+  uses Figure 5 and the curved-flow series in Figure 8. TAIL records
+  wing yaw and roll derivatives and the three body-inclusive yaw series
+  at 0, 2, 4 and 8 degrees. Read the curves at nominal angles. The four
+  reduced yaw rates are 0, -0.032, -0.067 and -0.088. Only the wing
+  comparison is direct. For the fin, subtract wing plus body from wing
+  plus body plus fin. For the horizontal tail, subtract that last
+  configuration from the complete aircraft. Both numerical differences
+  omit the fuselage. Body interference and exposed span therefore differ.
+  The 21-inch tail arm is interpreted as the distance to the horizontal
+  tail mean quarter chord. The fin shares its root station. The wing
+  reference station uses TN 1669 wing 5 as an approximation.
+
+The original plots were read manually. Allow roughly 0.005 to 0.01 in
+moment derivatives and 0.02 in the Figure 13 slope for graph reading,
+and up to twice the single-reading allowance for differences. These are
+engineering estimates of reading resolution, not statistical confidence
+bounds or tunnel uncertainty. The results are diagnostics without pass
+limits. Preserve original scans as external sources and review any
+transcription changes against the plotted markers.
+
+### Numerical method
+
+Use Mach 0.13, zero sideslip, symmetric thin lifting surfaces and straight
+tips of constant chord S/b. This approximates the rounded tips and normal
+NACA 0012 sections. The two solvers use the same nominal geometry. State
+Sweep uses the specified Mach and Reynolds inputs independently of its
+reference speed of 34. AVL has no profile drag input here.
+
+For stability yaw k = rb/(2V), command body reduced rates
+(-k sin alpha, 0, k cos alpha). Rotate body roll and yaw moments back
+to stability axes. The AVL generator verifies body rates and transformed
+moments against the solver's printed stability axes. Fit each derivative
+with a free intercept over all four curvatures. Both models approximate
+tunnel curvature by steady rotation. These comparisons do not validate
+simultaneous roll, pitch and yaw or time-dependent motion.
+
+VSPAERO uses six wake iterations and 16 nodes. Base and fine settings
+are Tess_W 17 and 25, SectTess_U 21 and 31 for wings, 13 and 19 for tails.
+AVL uses 12 by 24 and 16 by 36 panels per half surface. Two resolutions
+show sensitivity only. They do not establish numerical convergence.
+
+Maintainers can regenerate naca_avl.json outside the repository with
+`python parity_tests/independent/naca.py avl352.exe C:/scratch/new-avl --generate-avl`.
+Review the model inputs, reference changes and checksum together. The
+routine command checks the stored model definitions and SHA-256 digest.
