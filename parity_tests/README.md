@@ -1,5 +1,7 @@
 # OpenVSP/VSPAERO validation
 
+See [independent AVL checks](independent/README.md) for body rates and spanwise lift.
+
 For bounded, isolated-point regressions covering geometry validity, dimensional
 Reynolds scaling, metadata and State Sweep lookup integrity, see
 [lookup integrity](LOOKUP_INTEGRITY.md). These additional checks do not replace
