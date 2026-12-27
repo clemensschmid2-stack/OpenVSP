@@ -1,5 +1,10 @@
 # Modifications
 
+## Unreleased - supplementary AVL validation
+
+[Compare steady rate derivatives and rectangular-wing loads](parity_tests/independent/README.md)
+without changing the solver or official parity gates.
+
 This fork is derived from NASA's OpenVSP project.
 
 ## Unreleased - selected fixes through OpenVSP 3.57.1
