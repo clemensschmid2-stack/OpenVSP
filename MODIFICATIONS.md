@@ -1,5 +1,12 @@
 # Modifications
 
+## Unreleased - surface midpoint regression
+
+Run the native CTest case `segment_midpoint` to check a thick-wing
+edge in both orientations. It checks zero self-induced velocity,
+finite-difference target derivatives and rigid translation. The
+production solver and reference data are unchanged.
+
 ## Unreleased - experimental yaw benchmarks
 
 [Compare steady yaw with NACA TN 1669 and TN 2483](parity_tests/independent/README.md#naca-curved-flow-comparisons).
