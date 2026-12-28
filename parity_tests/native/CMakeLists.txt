@@ -27,3 +27,7 @@ install(FILES "${OPENVSP_ROOT}/LICENSE" "${OPENVSP_ROOT}/MODIFICATIONS.md"
 # builds, instead of searching for possibly stale executables.
 file(GENERATE OUTPUT "${CMAKE_BINARY_DIR}/executables-$<CONFIG>.txt"
      CONTENT "$<TARGET_FILE:vspaero>\n$<TARGET_FILE:checkpoint_probe>\n")
+
+add_executable(midpoint_test midpoint.cpp)
+target_link_libraries(midpoint_test PRIVATE vspaero_lib)
+add_test(NAME segment_midpoint COMMAND midpoint_test)
